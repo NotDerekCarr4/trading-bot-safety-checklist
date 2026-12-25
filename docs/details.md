@@ -108,3 +108,28 @@ Give each order a unique client ID and save it before sending, so a retry can be
 Keep keys in a file outside the repo, readable only by the user the bot runs as, or in environment variables. Add key files to `.gitignore`, and scan the repo and its history before sharing it. Back up code, settings and logs somewhere else, and leave keys out of any backup you share. A backup you have never restored is untested.
 
 **Test:** restore the backup into an empty folder on a clean setup and start the bot from it in dry run.
+
+## 13. One bot per account
+
+**Prevents:** two programs trading in the same account, so one spends cash, or sells positions, that the other is counting on. This is easy to do on paper, where accounts look alike and nothing seems at stake.
+
+Store the account ID each bot is allowed to use in its settings, and have the bot check it before every order, not just at start-up. Refuse to trade, and alert, if the account doesn't match. If a bot ever has to move to a new account, make that a one-time, logged exception that closes itself afterwards.
+
+**Test:** in a test, point the bot at a different account ID and check that no order is placed and the refusal is logged.
+
+## 14. Empty data is a failure, not a quiet market
+
+**Prevents:** a blank or partial data download being read as "nothing to trade", so the bot sits out a session and its log looks normal.
+
+Check that a download returned what you asked for: the number of symbols, recent timestamps, no columns full of blanks. If it didn't, retry, and if it still fails, log it as a data failure and alert. Keep "no candidates" for days when the data was complete and nothing qualified.
+
+**Test:** hand the scanner an empty download, then one with a third of the symbols missing, and check both are logged as data failures.
+
+## 15. A missing previous-day bar
+
+**Prevents:** measuring a gap or a trend from the wrong prior close because a data source skipped a day.
+
+Before using a symbol, check that its latest daily bar is from the previous trading day, using an exchange calendar so weekends and holidays are handled. If it isn't, fill it from a second source or skip the symbol, and log which.
+
+**Test:** remove the previous day's bar for one symbol in a test and check the bot either fills it from the second source or skips the symbol, and never measures from an older close.
+

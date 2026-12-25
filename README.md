@@ -17,6 +17,7 @@ Copy this and tick it off.
 - [ ] Set a daily loss limit, a limit on total open risk, and a cap on positions open at once.
 - [ ] Make the bot write a heartbeat file, and have something **outside** that computer raise an alarm when the heartbeat goes quiet.
 - [ ] Make sure only one copy of the bot can run at a time, on only one computer.
+- [ ] Lock each bot to its own broker account, so it refuses to trade any other.
 - [ ] Keep API keys outside the repo, readable only by the user the bot runs as.
 - [ ] Back up code, settings and trade logs, and test that you can restore them.
 
@@ -27,6 +28,8 @@ Copy this and tick it off.
 - [ ] The clock is in sync.
 - [ ] Sleep is off, and no update is waiting to restart the computer.
 - [ ] The bot's record of positions and orders matches the broker's.
+- [ ] Market data came back complete. An empty or partial download is a data failure, not a quiet market.
+- [ ] Each symbol has a bar for the previous trading day, or is skipped.
 
 **While it is running**
 
@@ -56,15 +59,24 @@ Copy this and tick it off.
 | Single-instance lock | Two copies of the bot send the same order twice. | Start a second copy and check it refuses. Kill the first copy and check the next start works. |
 | Stops at the broker vs in the program | A stop that only the program checks does nothing while the program, or its computer, is down. | With a paper position open, stop the program and see whether a protective order is still resting at the broker. |
 | Idempotent orders and reconciliation | After a restart or a lost reply, the bot sends an order it already sent, or forgets a position. | Restart the bot with a paper position open and an order working, and check it picks both up instead of sending them again. |
+| One bot per account | Two bots share one account, and one spends cash or sells positions the other is counting on. | Point the bot at a different account ID in a test and check it refuses to place any order. |
+| Empty data is a failure | A blank data download looks like "no setups today", so the bot sits out a session and the log says all is well. | Hand the scanner an empty or partly empty download and check it retries and logs a data failure, not "no candidates". |
+| Missing previous-day bar | A data source skips a day, the bot measures from the wrong prior close, and a stock passes a filter it should fail. | Remove the previous day's bar for one symbol in a test and check the bot uses a second source or rejects the symbol. |
 | Keys, backups, restore | Keys end up in a public repo, or logs and settings are lost with the computer. | Search the repo and its history for keys. Restore the backup to an empty folder and check the bot starts from it in dry run. |
 
 More on each item, with links to the documentation I checked: [docs/details.md](docs/details.md).
 
-## Two things I learned the hard way
+## Things I learned the hard way
 
 **A restart test can look like a pass when it isn't.** I restarted a Windows PC from the Start menu to check that my bots would start by themselves. They did come back, less than a minute after Windows booted. But Windows had automatically signed me back in behind the lock screen, and that sign-in is what started the bots. Microsoft documents this as [automatic restart sign-on](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/component-updates/winlogon-automatic-restart-sign-on--arso-): on an unmanaged PC it can sign in and lock the last user after a user-initiated restart. After a power cut, nobody may be signed in. I ran the test again with a plain restart command, which left the PC at the sign-in screen. The bots were up 46 seconds after Windows booted, and nobody signed in for more than 5 minutes after that. That was the test I needed.
 
 **A computer that sleeps takes the bot with it.** One of my bots ran on a computer that went to sleep during the trading day. The bot froze whenever the computer slept. In one session it was awake for 101.1 of 390.0 minutes, and it missed 19 signals. When it woke up, it replayed the bars it had missed as if they had arrived on time, which can make simulated results look better than live trading would have been.
+
+**Two bots ended up in one account.** I started a new bot on paper and pointed it at a paper account I thought was spare. It was the account set aside for a different program's first trades. The new bot bought five positions and left about $123 in cash before I noticed. Moving the positions to their own account the next morning cost about $76.50 in price movement. Nothing was real money, but in a live account the other program would have found no cash on its first trading day. Now each bot checks the account ID before every order and refuses any account but its own.
+
+**An empty download looked like a quiet market.** One morning the pre-market data download came back blank. The scanner reported "no good setups" and the bot sat out the session as if nothing qualified. A blank download should have been recorded as a data failure and retried. It is now.
+
+**A missing day of data let a stock through a filter.** My data source had no bar for the previous trading day, so the scanner measured the morning gap from a close two days old. A stock with a real gap of about 1% made a watchlist that requires at least 4%. The fix: use a second data source as a fallback, and reject any symbol with no bar for the previous trading day.
 
 ## Code
 
