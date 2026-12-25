@@ -1,0 +1,13 @@
+[t+   0s] first copy started and holds the lock
+[t+   0s] second copy refused to start: lock is held
+[t+   0s] would buy [live]: on time and price still close to the planned entry (positions 1, open risk 100)
+[t+  30s] signal skipped [replayed]: too late: 150s after the signal
+[t+  60s] signal skipped [live]: price ran 1.13% past the planned entry
+[t+  90s] signal skipped: price is 45s old
+[t+ 120s] equity now 9,780: daily loss 220, limit hit: True
+[t+ 150s] signal skipped [live]: daily loss limit hit: no new entries today
+[t+ 180s] someone created the STOP file (kill switch)
+[t+ 210s] signal ignored: kill switch is on
+[t+ 215s] outside checker: ok=True, ok
+[t+ 330s] outside checker: ok=False, heartbeat is 120s old (limit 60s)
+[t+ 330s] first copy stopped and released the lock
