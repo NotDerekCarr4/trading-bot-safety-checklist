@@ -1,6 +1,6 @@
 # Trading bot safety checklist
 
-I'm NDC4, a manual stock trader learning to use automated trading systems, built around clear rules and market techniques, to develop alpha (returns that beat the market). My first repo, [trading-strategies-tested](https://github.com/NotDerekCarr4/trading-strategies-tested), is about whether a strategy works. This one is about what goes wrong after you let a bot run by itself: the computer sleeps, an update restarts it, the clock drifts, prices stop updating, or the bot wakes up late and acts on an old signal.
+This repo is about what goes wrong after you let a trading bot run by itself: the computer sleeps, an update restarts it, the clock drifts, prices stop updating, or the bot wakes up late and acts on an old signal. My first repo, [trading-strategies-tested](https://github.com/NotDerekCarr4/trading-strategies-tested), is about whether a strategy works.
 
 It is a checklist, a short note on each item (what it prevents and how to test it), and a few small Python examples with tests. The examples are generic and newly written for this repo. They don't connect to any broker.
 
